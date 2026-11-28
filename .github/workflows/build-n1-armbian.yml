@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Initialize build environment
         env:
@@ -131,7 +131,7 @@ jobs:
 
       - name: Upload firmware artifact
         if: env.PACKAGED_STATUS == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: n1-armbian-${{ inputs.release }}-${{ github.run_number }}
           path: release-assets/
@@ -147,7 +147,7 @@ jobs:
           TAG="n1-armbian-${{ inputs.release }}-$(date +%Y%m%d)-r${{ github.run_number }}"
           gh release create "$TAG" release-assets/* \
             --title "Phicomm N1 (s905d) Custom Armbian ${TAG}" \
-            --notes "Base: ophub/amlogic-s9xxx-armbian (${{ inputs.release }}, kernel ${{ inputs.armbian_kernel }}) | Pre-bundled: Mihomo (${{ env.MIHOMO_TAG }}) + MetaCubeXD + GeoDB + oexi/uu-plugin-linux + Docker/Gateway configs. Default login: root / 1234. Run \`n1-firstboot-init.sh\` after booting."
+            --notes "Base: ophub/amlogic-s9xxx-armbian (${{ inputs.release }}, kernel ${{ inputs.armbian_kernel }}) | Pure Side-Gateway (no Docker): Mihomo (${{ env.MIHOMO_TAG }}) + MetaCubeXD + GeoDB + oexi/uu-plugin-linux + sysctl/firewall configs. Default login: root / 1234. Run \`n1-firstboot-init.sh\` after booting."
 
           # Delete all older releases and their tags so Releases keeps only the latest build
           for old_tag in $(gh release list --limit 100 --json tagName -q ".[] | select(.tagName != \"$TAG\") | .tagName"); do
