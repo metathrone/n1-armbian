@@ -125,7 +125,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-assets
-          cp -v "${PACKAGED_OUTPUTPATH}"/* release-assets/
+          cp -v "${PACKAGED_OUTPUTPATH}"/*s905d* release-assets/
           (cd release-assets && sha256sum * > sha256sums.txt)
           ls -lh release-assets/
 
