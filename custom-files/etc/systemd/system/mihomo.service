@@ -1,0 +1,16 @@
+[Unit]
+Description=Mihomo Transparent Proxy Service
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/local/bin/mihomo -d /etc/mihomo
+ExecStartPost=/usr/local/bin/n1-fw-init.sh
+Restart=on-failure
+RestartSec=5s
+LimitNOFILE=1048576
+
+[Install]
+WantedBy=multi-user.target

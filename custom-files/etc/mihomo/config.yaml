@@ -1,0 +1,392 @@
+mixed-port: 7890
+allow-lan: true
+bind-address: "*"
+mode: rule
+log-level: warning
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: strict
+global-client-fingerprint: chrome
+keep-alive-idle: 600
+keep-alive-interval: 15
+
+external-controller: 0.0.0.0:9090
+secret: "123456"
+external-ui: ui
+external-ui-name: metacubexd
+external-ui-url: "https://ghfast.top/https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip"
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+geodata-mode: true
+geodata-loader: standard
+geo-auto-update: true
+geo-update-interval: 24
+geox-url:
+  geoip: "https://ghfast.top/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat"
+  geosite: "https://ghfast.top/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat"
+  mmdb: "https://ghfast.top/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country.mmdb"
+  asn: "https://ghfast.top/https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb"
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - "Mijia Cloud"
+    - "+.push.apple.com"
+    - "+.uu.163.com"
+
+# AtomDNS 在主路由 AX6000 (88.1) 上运行，此处监听 0.0.0.0:1053 接收局域网转发来的境外域名请求
+dns:
+  enable: true
+  listen: 0.0.0.0:1053
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - "+.lan"
+    - "+.local"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "captive.apple.com"
+    - "connectivitycheck.gstatic.com"
+    - "wifi.weixin.qq.com"
+    - "+.uu.163.com"
+    - "+.playstation.net"
+    - "+.xboxlive.com"
+    - "+.nintendo.net"
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
+
+# auto-redirect 设为 false，避免 nftables 重定向钩子与 UU 插件 (iptables) 及 Docker 网桥冲突
+tun:
+  enable: true
+  device: Meta
+  stack: mixed
+  auto-route: true
+  auto-redirect: false
+  auto-detect-interface: true
+  strict-route: false
+  route-address:
+    - 198.18.0.0/15
+    - 91.108.4.0/22
+    - 91.108.8.0/22
+    - 91.108.16.0/22
+    - 91.108.56.0/22
+    - 149.154.160.0/20
+  exclude-interface:
+    - "docker0"
+    - "br-*"
+    - "veth*"
+    - "tun163"
+    - "tun0"
+
+p: &p
+  type: http
+  interval: 86400
+  health-check:
+    enable: true
+    url: "https://www.gstatic.com/generate_204"
+    interval: 300
+  proxy: DIRECT
+
+proxy-providers:
+  Provider_01:
+    <<: *p
+    url: "REPLACE_WITH_SUB_URL_1"
+    path: ./proxies/provider_01.yaml
+    override:
+      additional-prefix: "[订阅1] "
+
+  #Provider_02:
+  #  <<: *p
+  #  url: "REPLACE_WITH_SUB_URL_2"
+  #  path: ./proxies/provider_02.yaml
+  #  override:
+  #    additional-prefix: "[订阅2] "
+
+u: &u
+  type: url-test
+  include-all-providers: true
+  url: "https://www.gstatic.com/generate_204"
+  interval: 180
+  tolerance: 50
+  lazy: true
+
+proxy-groups:
+  - name: "🚀 节点选择"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Proxy.png"
+    proxies:
+      - "🛡️ 故障自动托底"
+      - "⚡ 自动优选"
+      - "🇭🇰 香港节点"
+      - "🇹🇼 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇸🇬 新加坡节点"
+      - "🇺🇸 美国节点"
+      - "🌐 其他地区"
+      - "🖐️ 手动选择"
+      - "DIRECT"
+
+  - name: "🛡️ 故障自动托底"
+    type: fallback
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png"
+    url: "http://cp.cloudflare.com/generate_204"
+    interval: 120
+    lazy: false
+    proxies:
+      - "⚡ 自动优选"
+      - "🇭🇰 香港节点"
+      - "🇹🇼 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇸🇬 新加坡节点"
+      - "🇺🇸 美国节点"
+      - "DIRECT"
+
+  - name: "⚡ 自动优选"
+    <<: *u
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png"
+    exclude-filter: "(?i)剩余|到期|官网|套餐|倍率|群|重置|流量"
+
+  - name: "🖐️ 手动选择"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png"
+    include-all-providers: true
+
+  - name: "🤖 AI 平台"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bot.png"
+    proxies:
+      - "🇺🇸 美国节点"
+      - "🇯🇵 日本节点"
+      - "🇸🇬 新加坡节点"
+      - "🇹🇼 台湾节点"
+      - "🚀 节点选择"
+
+  - name: "▶️ YouTube"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/YouTube.png"
+    proxies:
+      - "🚀 节点选择"
+      - "🇭🇰 香港节点"
+      - "🇯🇵 日本节点"
+      - "🇸🇬 新加坡节点"
+      - "🇺🇸 美国节点"
+
+  - name: "🎥 Netflix"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Netflix.png"
+    proxies:
+      - "🇸🇬 新加坡节点"
+      - "🇭🇰 香港节点"
+      - "🇹🇼 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇸 美国节点"
+      - "🚀 节点选择"
+
+  - name: "📲 电报消息"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Telegram.png"
+    proxies:
+      - "🚀 节点选择"
+      - "🇭🇰 香港节点"
+      - "🇸🇬 新加坡节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇸 美国节点"
+
+  - name: "🐙 GitHub"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub.png"
+    proxies:
+      - "🚀 节点选择"
+      - "🇭🇰 香港节点"
+      - "🇯🇵 日本节点"
+      - "DIRECT"
+
+  - name: "🍎 苹果服务"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple.png"
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "🇺🇸 美国节点"
+
+  - name: "🪟 微软服务"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Microsoft.png"
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "🇺🇸 美国节点"
+
+  - name: "🎮 游戏平台"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Game.png"
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+      - "🇭🇰 香港节点"
+      - "🇯🇵 日本节点"
+
+  - name: "🎯 全球直连"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Direct.png"
+    proxies:
+      - "DIRECT"
+      - "🚀 节点选择"
+
+  - name: "🐟 漏网之鱼"
+    type: select
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png"
+    proxies:
+      - "🚀 节点选择"
+      - "🛡️ 故障自动托底"
+      - "DIRECT"
+
+  - name: "🇭🇰 香港节点"
+    <<: *u
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png"
+    filter: "(?i)港|hk|hongkong|hong kong"
+
+  - name: "🇹🇼 台湾节点"
+    <<: *u
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png"
+    filter: "(?i)台|tw|taiwan|新北|彰化"
+
+  - name: "🇯🇵 日本节点"
+    <<: *u
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png"
+    filter: "(?i)日|jp|japan|东京|大阪|埼玉"
+
+  - name: "🇸🇬 新加坡节点"
+    <<: *u
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png"
+    filter: "(?i)新|sg|singapore|狮城"
+
+  - name: "🇺🇸 美国节点"
+    <<: *u
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png"
+    filter: "(?i)美|us|unitedstates|united states|洛杉矶|圣何塞|硅谷|西雅图"
+
+  - name: "🌐 其他地区"
+    <<: *u
+    icon: "https://ghfast.top/https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/World_Map.png"
+    exclude-filter: "(?i)港|hk|hongkong|台|tw|taiwan|日|jp|japan|新|sg|singapore|美|us|unitedstates|剩余|到期|官网|流量|重置"
+
+rule_d: &rule_d
+  type: http
+  behavior: domain
+  format: mrs
+  interval: 86400
+
+rule_i: &rule_i
+  type: http
+  behavior: ipcidr
+  format: mrs
+  interval: 86400
+
+rule-providers:
+  openai:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs"
+    path: ./rules/openai.mrs
+  anthropic:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.mrs"
+    path: ./rules/anthropic.mrs
+  gemini:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.mrs"
+    path: ./rules/gemini.mrs
+  youtube:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs"
+    path: ./rules/youtube.mrs
+  netflix:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs"
+    path: ./rules/netflix.mrs
+  telegram:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs"
+    path: ./rules/telegram.mrs
+  telegram_ip:
+    <<: *rule_i
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs"
+    path: ./rules/telegram_ip.mrs
+  github:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs"
+    path: ./rules/github.mrs
+  apple_cn:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.mrs"
+    path: ./rules/apple_cn.mrs
+  apple:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs"
+    path: ./rules/apple.mrs
+  microsoft_cn:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft@cn.mrs"
+    path: ./rules/microsoft_cn.mrs
+  microsoft:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs"
+    path: ./rules/microsoft.mrs
+  games:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games.mrs"
+    path: ./rules/games.mrs
+  cn_domain:
+    <<: *rule_d
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"
+    path: ./rules/cn_domain.mrs
+  cn_ip:
+    <<: *rule_i
+    url: "https://ghfast.top/https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs"
+    path: ./rules/cn_ip.mrs
+
+rules:
+  - IP-CIDR,192.168.88.0/24,🎯 全球直连,no-resolve
+  - IP-CIDR,172.20.0.0/16,🎯 全球直连,no-resolve
+  - IP-CIDR,172.30.255.0/24,🎯 全球直连,no-resolve
+  - GEOIP,private,🎯 全球直连,no-resolve
+  - RULE-SET,openai,🤖 AI 平台
+  - RULE-SET,anthropic,🤖 AI 平台
+  - RULE-SET,gemini,🤖 AI 平台
+  - RULE-SET,youtube,▶️ YouTube
+  - RULE-SET,netflix,🎥 Netflix
+  - RULE-SET,telegram,📲 电报消息
+  - RULE-SET,telegram_ip,📲 电报消息,no-resolve
+  - RULE-SET,github,🐙 GitHub
+  - RULE-SET,apple_cn,🎯 全球直连
+  - RULE-SET,apple,🍎 苹果服务
+  - RULE-SET,microsoft_cn,🎯 全球直连
+  - RULE-SET,microsoft,🪟 微软服务
+  - RULE-SET,games,🎮 游戏平台
+  - RULE-SET,cn_domain,🎯 全球直连
+  - RULE-SET,cn_ip,🎯 全球直连,no-resolve
+  - MATCH,🐟 漏网之鱼
