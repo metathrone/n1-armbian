@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: "Armbian 发行版（推荐 bookworm，最适合 N1 8GB eMMC）"
+        description: "Armbian 发行版（默认 Debian 13 trixie，轻量化适配 N1 8GB eMMC）"
         type: choice
-        options: [bookworm, trixie, noble]
-        default: bookworm
+        options: [trixie, bookworm, noble]
+        default: trixie
       armbian_kernel:
         description: "内核版本（例如 6.12.y / 6.6.y）"
         type: string
