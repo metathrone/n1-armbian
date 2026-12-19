@@ -69,6 +69,13 @@ dns:
     - "+.playstation.net"
     - "+.xboxlive.com"
     - "+.nintendo.net"
+    - "+.tailscale.com"
+    - "+.tailscale.io"
+    - "headscale.rushia.eu.org"
+    - "derp.rushia.eu.org"
+    - "wg.rushia.eu.org"
+    - "+.home.rushia.eu.org"
+    - "+.tailnet.internal"
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
@@ -368,8 +375,16 @@ rule-providers:
 
 rules:
   - IP-CIDR,192.168.88.0/24,🎯 全球直连,no-resolve
+  - IP-CIDR,100.64.0.0/10,🎯 全球直连,no-resolve
   - IP-CIDR,172.20.0.0/16,🎯 全球直连,no-resolve
   - IP-CIDR,172.30.255.0/24,🎯 全球直连,no-resolve
+  - DOMAIN-SUFFIX,tailscale.com,🎯 全球直连
+  - DOMAIN-SUFFIX,tailscale.io,🎯 全球直连
+  - DOMAIN,headscale.rushia.eu.org,🎯 全球直连
+  - DOMAIN,derp.rushia.eu.org,🎯 全球直连
+  - DOMAIN,wg.rushia.eu.org,🎯 全球直连
+  - DOMAIN-SUFFIX,home.rushia.eu.org,🎯 全球直连
+  - DOMAIN-SUFFIX,tailnet.internal,🎯 全球直连
   - GEOIP,private,🎯 全球直连,no-resolve
   - RULE-SET,openai,🤖 AI 平台
   - RULE-SET,anthropic,🤖 AI 平台

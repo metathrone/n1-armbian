@@ -21,13 +21,23 @@ echo "[2/3] 校验并启动 Mihomo 服务..."
 systemctl daemon-reload
 systemctl enable --now mihomo || true
 
-echo "[3/3] 安装 oexi/uu-plugin-linux 主机加速插件..."
+echo "[3/3] 安装 oexi/uu-plugin-linux 主机加速插件并按旁路架构调优 /etc/uu/uu.conf..."
 if [ -d /opt/uu-plugin-linux ]; then
   cd /opt/uu-plugin-linux
   sed -i "s|https://github.com|${GH_PROXY}https://github.com|g" install.sh 2>/dev/null || true
   sed -i "s|https://raw.githubusercontent.com|${GH_PROXY}https://raw.githubusercontent.com|g" install.sh 2>/dev/null || true
   chmod +x install.sh
   ./install.sh
+
+  # 关闭 UU 默认对 eth0 的 MASQUERADE（防止破坏游戏机原源 IP 回主路由与 UPnP/FullCone NAT1；tun+ SNAT 由 n1-fw-init.sh 精准接管）
+  # 关闭 UU 内置 dnsmasq（游戏机 DNS 统一由主路由 AX6000 AGH -> AtomDNS :5336 屏蔽 AAAA/HTTPS 后提供真实 IP）
+  if [ -f /etc/uu/uu.conf ]; then
+    sed -i 's/^GATEWAY=.*/GATEWAY=1/' /etc/uu/uu.conf
+    sed -i 's/^MASQUERADE=.*/MASQUERADE=0/' /etc/uu/uu.conf
+    sed -i 's/^DNS=.*/DNS=0/' /etc/uu/uu.conf
+    systemctl disable --now uu-dns 2>/dev/null || true
+    systemctl restart uu || true
+  fi
 fi
 
 if [ "${1:-}" = "--apply-ip" ]; then

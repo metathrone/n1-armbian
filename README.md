@@ -5,12 +5,12 @@
 > **架构设计**：业务容器统一交由 NAS（如群晖 DS420+）承载；N1 本机**不安装 Docker**，仅专注运行 **Mihomo + 网易 UU 主机加速插件**，极致降低内存占用并彻底杜绝 8GB eMMC 高频擦写磨损。
 
 ## 镜像已预置内容（对齐 `NETWORK_DEPLOY_SPEC.md`）
-- **内核转发与防非对称路由调优**：`/etc/sysctl.d/99-n1-gateway.conf`（开启 IPv4/IPv6 转发、关闭 `rp_filter` 与 `send_redirects`）
+- **内核转发与防非对称路由调优**：`/etc/sysctl.d/99-n1-gateway.conf`（仅开启 IPv4 转发、关闭 IPv6 转发、关闭 `rp_filter` 与 `send_redirects`）
 - **Mihomo 核心 + 面板 + Geo 数据库 + Systemd 服务**：
   - `/usr/local/bin/mihomo`（最新版 `linux-arm64`）、`/etc/mihomo/ui/metacubexd`（`:9090/ui`）、`country.mmdb` / `geoip.dat` / `geosite.dat` / `GeoLite2-ASN.mmdb`
-  - `/etc/mihomo/config.yaml`（`0.0.0.0:1053` Fake-IP、`auto-redirect: false`、`Meta` TUN 精准接管 `198.18.0.0/15` 与 Telegram 5 段 CIDR、`exclude-interface` 避让 UU `tun163`）
+  - `/etc/mihomo/config.yaml`（`0.0.0.0:1053` Fake-IP、`auto-redirect: false`、`Meta` TUN 精准接管 `198.18.0.0/15` 与 Telegram 5 段 CIDR、`exclude-interface` 避让 UU `tun163`、内置 `100.64.0.0/10` 及 Headscale/Tailscale 域名直连防打洞干扰）
   - `/usr/local/bin/n1-fw-init.sh`（幂等防火墙放行，仅对 `tun+` 做 SNAT，不对 `eth0` 游戏机裸连流量做 `MASQUERADE` 以保护主路由 UPnP 与 FullCone NAT1）
-- **网易 UU 主机加速插件源码**：已预置至 `/opt/uu-plugin-linux`
+- **网易 UU 主机加速插件源码**：已预置至 `/opt/uu-plugin-linux`，`n1-firstboot-init.sh` 安装后自动写入 `/etc/uu/uu.conf`（`MASQUERADE=0`、`DNS=0`）并停用 `uu-dns`，防止 `UU_GW_NAT` 覆写游戏机真实源 IP
 - **一键首启脚本**：`/usr/local/bin/n1-firstboot-init.sh`
 
 ## 刷机后使用步骤
