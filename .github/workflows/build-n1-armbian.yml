@@ -166,8 +166,8 @@ jobs:
         run: |
           set -euo pipefail
           TAG="n1-armbian-${{ inputs.release }}-$(date +%Y%m%d)-r${{ github.run_number }}"
-          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          cat <<EOF > /tmp/release-notes.md
+          export RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          cat <<'EOF' > /tmp/release-notes.md
           > **Phicomm N1 (`s905d`) 纯净旁路网关定制镜像** · `${{ inputs.release }}` · Kernel `${OUT_KERNEL}` · 无 Docker 轻量化（专供 Mihomo + 网易 UU 主机加速）
 
           ### 📦 制品信息
@@ -220,6 +220,16 @@ jobs:
           ---
           <sub>构建记录：[`${{ github.run_id }}`](${RUN_URL}) · 策略：仅手动触发 / Releases 仅保留最新制品</sub>
           EOF
+          python3 - <<'PY'
+          import os
+          p = "/tmp/release-notes.md"
+          with open(p, "r", encoding="utf-8") as f:
+              text = f.read()
+          for k in ("OUT_IMG", "OUT_SIZE", "OUT_SHA", "OUT_KERNEL", "OPHUB_COMMIT", "OPHUB_COMMIT_FULL", "BASE_IMG_NAME", "MIHOMO_TAG", "METACUBEXD_TAG", "UU_COMMIT", "RUN_URL"):
+              text = text.replace("${" + k + "}", os.environ.get(k, ""))
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(text)
+          PY
           gh release create "$TAG" release-assets/* \
             --title "Phicomm N1 (s905d) Custom Armbian ${TAG}" \
             --notes-file /tmp/release-notes.md
