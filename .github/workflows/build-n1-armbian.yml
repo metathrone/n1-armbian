@@ -168,57 +168,57 @@ jobs:
           TAG="n1-armbian-${{ inputs.release }}-$(date +%Y%m%d)-r${{ github.run_number }}"
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           cat <<EOF > /tmp/release-notes.md
-          > **Phicomm N1 (\`s905d\`) 纯净旁路网关定制镜像** · \`${{ inputs.release }}\` · Kernel \`${OUT_KERNEL}\` · 无 Docker 轻量化（专供 Mihomo + 网易 UU 主机加速）
+          > **Phicomm N1 (`s905d`) 纯净旁路网关定制镜像** · `${{ inputs.release }}` · Kernel `${OUT_KERNEL}` · 无 Docker 轻量化（专供 Mihomo + 网易 UU 主机加速）
 
           ### 📦 制品信息
 
           | 文件 | 大小 | SHA256 |
           | :--- | :--- | :--- |
-          | \`${OUT_IMG}\` | \`${OUT_SIZE}\` | \`${OUT_SHA}\` |
-          | \`sha256sums.txt\` | \`-\` | 校验清单文件 |
+          | `${OUT_IMG}` | `${OUT_SIZE}` | `${OUT_SHA}` |
+          | `sha256sums.txt` | `-` | 校验清单文件 |
 
           ### 🧩 上游组件版本
 
           | 组件 | 来源 | 版本 / 提交 |
           | :--- | :--- | :--- |
-          | **打包框架** | \`ophub/amlogic-s9xxx-armbian\` | [\`${OPHUB_COMMIT}\`](https://github.com/ophub/amlogic-s9xxx-armbian/commit/${OPHUB_COMMIT_FULL}) |
-          | **基础镜像** | \`${BASE_IMG_NAME}\` | \`${{ inputs.release }}\` (\`ext4\`) |
-          | **内核版本** | \`armbian_kernel: ${{ inputs.armbian_kernel }}\` | **\`${OUT_KERNEL}\`** |
-          | **Mihomo** | \`MetaCubeX/mihomo\` | **\`${MIHOMO_TAG}\`** |
-          | **MetaCubeXD** | \`MetaCubeX/metacubexd\` | **\`${METACUBEXD_TAG}\`** |
-          | **Geo 数据库** | \`MetaCubeX/meta-rules-dat\` | \`latest\` (\`country.mmdb\` / \`geoip.dat\` / \`geosite.dat\` / \`GeoLite2-ASN.mmdb\`) |
-          | **UU 加速插件** | \`oexi/uu-plugin-linux\` | [\`${UU_COMMIT}\`](https://github.com/oexi/uu-plugin-linux/commit/${UU_COMMIT}) |
+          | **打包框架** | `ophub/amlogic-s9xxx-armbian` | [`${OPHUB_COMMIT}`](https://github.com/ophub/amlogic-s9xxx-armbian/commit/${OPHUB_COMMIT_FULL}) |
+          | **基础镜像** | `${BASE_IMG_NAME}` | `${{ inputs.release }}` (`ext4`) |
+          | **内核版本** | `armbian_kernel: ${{ inputs.armbian_kernel }}` | **`${OUT_KERNEL}`** |
+          | **Mihomo** | `MetaCubeX/mihomo` | **`${MIHOMO_TAG}`** |
+          | **MetaCubeXD** | `MetaCubeX/metacubexd` | **`${METACUBEXD_TAG}`** |
+          | **Geo 数据库** | `MetaCubeX/meta-rules-dat` | `latest` (`country.mmdb` / `geoip.dat` / `geosite.dat` / `GeoLite2-ASN.mmdb`) |
+          | **UU 加速插件** | `oexi/uu-plugin-linux` | [`${UU_COMMIT}`](https://github.com/oexi/uu-plugin-linux/commit/${UU_COMMIT}) |
 
           ### ✨ 预置特性
 
           - **极简架构**：不安装 Docker，仅保留旁路网关核心服务，降低内存占用与 8 GB eMMC 擦写磨损
-          - **网络与防火墙**：预置 \`99-n1-gateway.conf\`（IPv4 转发、\`fq_codel\`、关闭 \`rp_filter\`/\`send_redirects\`）及幂等 \`n1-fw-init.sh\`（仅对 \`tun+\` 做 SNAT，保留未加速设备真实源 IP）
-          - **Tailnet 友好**：内置 \`100.64.0.0/10\`、\`headscale\` / \`derp\` / \`tailscale\` 直连与 \`fake-ip-filter\` 白名单，不干扰 P2P 打洞
-          - **UU 插件安全调优**：预置 \`uu.conf\`（\`GATEWAY=1\`、\`MASQUERADE=0\`、\`DNS=0\`），停用 \`uu-dns\` 防止覆盖源 IP 或抢占 \`:53\`
+          - **网络与防火墙**：预置 `99-n1-gateway.conf`（IPv4 转发、`fq_codel`、关闭 `rp_filter`/`send_redirects`）及幂等 `n1-fw-init.sh`（仅对 `tun+` 做 SNAT，保留未加速设备真实源 IP）
+          - **Tailnet 友好**：内置 `100.64.0.0/10`、`headscale` / `derp` / `tailscale` 直连与 `fake-ip-filter` 白名单，不干扰 P2P 打洞
+          - **UU 插件安全调优**：预置 `uu.conf`（`GATEWAY=1`、`MASQUERADE=0`、`DNS=0`），停用 `uu-dns` 防止覆盖源 IP 或抢占 `:53`
 
           ### 🚀 快速刷机与首启
 
-          - **默认登录**：\`root\` / \`1234\` · **面板地址**：\`http://<N1-IP>:9090/ui\`
+          - **默认登录**：`root` / `1234` · **面板地址**：`http://<N1-IP>:9090/ui`
 
           1. 校验并写入 U 盘（≥ 8 GB）：
-             \`\`\`bash
+             ```bash
              shasum -a 256 -c sha256sums.txt
-             \`\`\`
-             使用 BalenaEtcher / Rufus（或 \`gzip -dc *.img.gz | sudo dd of=/dev/rdiskX bs=4m\`）写入后，断电插入**靠近 HDMI 的 USB 口**并上电启动。
-          2. SSH 登录写入内置 eMMC，完成后 \`poweroff\` **拔掉 U 盘**重启：
-             \`\`\`bash
+             ```
+             使用 BalenaEtcher / Rufus（或 `gzip -dc *.img.gz | sudo dd of=/dev/rdiskX bs=4m`）写入后，断电插入**靠近 HDMI 的 USB 口**并上电启动。
+          2. SSH 登录写入内置 eMMC，完成后 `poweroff` **拔掉 U 盘**重启：
+             ```bash
              ssh root@<N1-IP>
              armbian-install   # 选择 101 (Phicomm N1) -> ext4
-             \`\`\`
-          3. 编辑 \`/etc/mihomo/config.yaml\`，将 \`REPLACE_WITH_SUB_URL_1\` 替换为真实订阅链接，然后执行初始化脚本：
-             \`\`\`bash
+             ```
+          3. 编辑 `/etc/mihomo/config.yaml`，将 `REPLACE_WITH_SUB_URL_1` 替换为真实订阅链接，然后执行初始化脚本：
+             ```bash
              n1-firstboot-init.sh
              # 若主路由已切至 192.168.88.1，可用下方命令一步切至 192.168.88.2/24 + 心跳副 IP 192.168.88.202/24：
              # n1-firstboot-init.sh --apply-ip
-             \`\`\`
+             ```
 
           ---
-          <sub>构建记录：[\`${{ github.run_id }}\`](${RUN_URL}) · 策略：仅手动触发 / Releases 仅保留最新制品</sub>
+          <sub>构建记录：[`${{ github.run_id }}`](${RUN_URL}) · 策略：仅手动触发 / Releases 仅保留最新制品</sub>
           EOF
           gh release create "$TAG" release-assets/* \
             --title "Phicomm N1 (s905d) Custom Armbian ${TAG}" \
