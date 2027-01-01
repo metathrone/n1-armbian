@@ -72,7 +72,6 @@ dns:
     - "+.tailscale.com"
     - "+.tailscale.io"
     - "headscale.rushia.eu.org"
-    - "derp.rushia.eu.org"
     - "wg.rushia.eu.org"
     - "+.home.rushia.eu.org"
     - "+.tailnet.internal"
@@ -381,7 +380,6 @@ rules:
   - DOMAIN-SUFFIX,tailscale.com,🎯 全球直连
   - DOMAIN-SUFFIX,tailscale.io,🎯 全球直连
   - DOMAIN,headscale.rushia.eu.org,🎯 全球直连
-  - DOMAIN,derp.rushia.eu.org,🎯 全球直连
   - DOMAIN,wg.rushia.eu.org,🎯 全球直连
   - DOMAIN-SUFFIX,home.rushia.eu.org,🎯 全球直连
   - DOMAIN-SUFFIX,tailnet.internal,🎯 全球直连
